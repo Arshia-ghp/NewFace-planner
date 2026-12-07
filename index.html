@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>پلنر هوشمند دانشجویی</title>
+    <title>پلنر هوشمند هفتگی</title>
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -204,71 +204,40 @@
                     <input type="text" id="sb-url" placeholder="https://xxxx.supabase.co" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs font-mono text-left dir-ltr">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-gray-600 mb-1">anon public key</label>
-                    <textarea id="sb-key" rows="3" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full border border-gray-300 rounded-xl p-3 text-xs font-mono text-left dir-ltr"></textarea>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Publishable / anon key</label>
+                    <textarea id="sb-key" rows="3" placeholder="sb_publishable_... یا eyJ..." class="w-full border border-gray-300 rounded-xl p-3 text-xs font-mono text-left dir-ltr"></textarea>
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-gray-600 mb-1">شناسه اتاق شخصی (در گوشی و لپ‌تاپ یکسان بزن)</label>
-                    <input type="text" id="sb-room" value="arshia-main" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs font-mono text-left dir-ltr">
+                    <input type="text" id="sb-room" value="" placeholder="مثلا: arshia-private-99" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs font-mono text-left dir-ltr">
                 </div>
             </div>
-            <div class="flex justify-end gap-2 mt-5">
-                <button onclick="closeConfigModal()" class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-xl">بستن</button>
-                <button onclick="saveSupabaseConfig()" class="px-5 py-2 text-sm bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 font-medium">اتصال و ذخیره</button>
+            <div class="flex justify-between items-center mt-5">
+                <button onclick="disconnectSupabase()" class="px-3 py-2 text-xs text-rose-600 hover:bg-rose-50 rounded-xl">قطع اتصال و پاک کردن</button>
+                <div class="flex gap-2">
+                    <button onclick="closeConfigModal()" class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-xl">بستن</button>
+                    <button onclick="saveSupabaseConfig()" class="px-5 py-2 text-sm bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 font-medium">اتصال و ذخیره</button>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
-        const defaultData = {
-            classes: [
-                { id: 'c1', name: 'الکترونیک ۱', day: 0, start: '08:00', end: '09:30', color: 'blue' },
-                { id: 'c2', name: 'ماشین‌های الکتریکی ۱', day: 0, start: '09:30', end: '11:00', color: 'amber' },
-                { id: 'c3', name: 'سیستم‌های دیجیتال ۱', day: 0, start: '11:00', end: '12:30', color: 'emerald' },
-                { id: 'c4', name: 'هوش مصنوعی مقدماتی', day: 1, start: '11:00', end: '12:30', color: 'purple' },
-                { id: 'c5', name: 'سیگنال‌ها و سیستم‌ها', day: 1, start: '13:30', end: '15:00', color: 'rose' },
-                { id: 'c6', name: 'اقتصاد مهندسی', day: 1, start: '16:00', end: '17:30', color: 'amber' },
-                { id: 'c7', name: 'الکترونیک ۱', day: 2, start: '08:00', end: '09:30', color: 'blue' },
-                { id: 'c8', name: 'ماشین‌های الکتریکی ۱', day: 2, start: '09:30', end: '11:00', color: 'amber' },
-                { id: 'c9', name: 'سیستم‌های دیجیتال ۱', day: 2, start: '11:00', end: '12:30', color: 'emerald' },
-                { id: 'c10', name: 'هوش مصنوعی مقدماتی', day: 3, start: '11:00', end: '12:30', color: 'purple' },
-                { id: 'c11', name: 'سیگنال‌ها و سیستم‌ها', day: 3, start: '13:30', end: '15:00', color: 'rose' },
-                { id: 'c12', name: 'اقتصاد مهندسی', day: 3, start: '16:00', end: '17:30', color: 'amber' },
-                { id: 'c13', name: 'تاریخ تحلیلی صدر اسلام', day: 4, start: '08:00', end: '10:00', color: 'blue' },
-                { id: 'c14', name: 'آز سیستم‌های دیجیتال ۱', day: 4, start: '10:00', end: '12:00', color: 'cyan' },
-                { id: 'c15', name: 'انقلاب اسلامی ایران', day: 4, start: '13:00', end: '15:00', color: 'emerald' },
-                { id: 'c16', name: 'تحلیل پایتون با علم داده', day: 5, start: '08:00', end: '10:00', color: 'emerald' }
-            ],
-            exams: [
-                { id: 'e1', title: 'سیگنال‌ها و سیستم‌ها', type: 'میانترم', date: '1405/09/22', time: '' },
-                { id: 'e2', title: 'آز سیستم دیجیتال', type: 'پایانترم', date: '1405/09/25', time: '' },
-                { id: 'e3', title: 'سیگنال‌ها و سیستم‌ها', type: 'کوییز', date: '1405/10/01', time: '' },
-                { id: 'e4', title: 'ماشین‌های الکتریکی ۱', type: 'پایانترم', date: '1405/10/23', time: '08:00' },
-                { id: 'e5', title: 'انقلاب اسلامی ایران', type: 'پایانترم', date: '1405/10/24', time: '14:00' },
-                { id: 'e6', title: 'سیستم‌های دیجیتال ۱', type: 'پایانترم', date: '1405/10/26', time: '14:00' },
-                { id: 'e7', title: 'الکترونیک ۱', type: 'پایانترم', date: '1405/10/27', time: '10:30' },
-                { id: 'e8', title: 'سیگنال‌ها و سیستم‌ها', type: 'پایانترم', date: '1405/10/30', time: '10:30' },
-                { id: 'e9', title: 'تاریخ تحلیلی صدر اسلام', type: 'پایانترم', date: '1405/11/01', time: '08:00' },
-                { id: 'e10', title: 'هوش مصنوعی مقدماتی', type: 'پایانترم', date: '1405/11/03', time: '10:30' },
-                { id: 'e11', title: 'اقتصاد مهندسی', type: 'پایانترم', date: '1405/11/05', time: '14:00' }
-            ],
-            todos: [
-                { id: 't1', text: 'تکلیف سیگنال تا جمعه', priority: 1, done: false },
-                { id: 't2', text: 'تکلیف ماشین', priority: 2, done: false },
-                { id: 't3', text: 'تکلیف پایتون', priority: 2, done: false },
-                { id: 't4', text: 'الکترونیک', priority: 3, done: false },
-                { id: 't5', text: 'هوش از سیستم به بعد', priority: 3, done: false }
-            ]
+        const emptyData = {
+            classes: [],
+            exams: [],
+            todos: []
         };
 
-        let appState = JSON.parse(localStorage.getItem('arshia_planner_data')) || defaultData;
+        let appState = JSON.parse(localStorage.getItem('planner_local_data')) || JSON.parse(JSON.stringify(emptyData));
         let sbClient = null;
-        let roomId = localStorage.getItem('sb_room') || 'arshia-main';
+        let roomId = localStorage.getItem('sb_room') || '';
 
         async function initSupabase() {
             const url = localStorage.getItem('sb_url');
             const key = localStorage.getItem('sb_key');
-            if (!url || !key) return;
+            roomId = localStorage.getItem('sb_room');
+            if (!url || !key || !roomId) return;
 
             try {
                 sbClient = window.supabase.createClient(url, key);
@@ -281,18 +250,17 @@
 
                 if (data && data.data) {
                     appState = data.data;
-                    localStorage.setItem('arshia_planner_data', JSON.stringify(appState));
+                    localStorage.setItem('planner_local_data', JSON.stringify(appState));
                     renderAll();
                 } else {
                     await syncData();
                 }
 
-                // گوش دادن به تغییرات لحظه‌ای
                 sbClient.channel('planner-changes')
                     .on('postgres_changes', { event: '*', schema: 'public', table: 'planner_sync', filter: `id=eq.${roomId}` }, payload => {
                         if (payload.new && payload.new.data) {
                             appState = payload.new.data;
-                            localStorage.setItem('arshia_planner_data', JSON.stringify(appState));
+                            localStorage.setItem('planner_local_data', JSON.stringify(appState));
                             renderAll();
                         }
                     })
@@ -305,9 +273,9 @@
         }
 
         async function syncData() {
-            localStorage.setItem('arshia_planner_data', JSON.stringify(appState));
+            localStorage.setItem('planner_local_data', JSON.stringify(appState));
             renderAll();
-            if (sbClient) {
+            if (sbClient && roomId) {
                 await sbClient.from('planner_sync').upsert({ id: roomId, data: appState });
             }
         }
@@ -353,7 +321,7 @@
                     row.appendChild(cell);
                 }
 
-                appState.classes.filter(c => parseInt(c.day) === dayIdx).forEach(cls => {
+                (appState.classes || []).filter(c => parseInt(c.day) === dayIdx).forEach(cls => {
                     const [sh, sm] = cls.start.split(':').map(Number);
                     const [eh, em] = cls.end.split(':').map(Number);
                     const startCol = (sh - 6) * 2 + (sm >= 30 ? 1 : 0) + 2;
@@ -377,7 +345,7 @@
             const tbody = document.getElementById('exams-list');
             tbody.innerHTML = '';
 
-            const sortedExams = [...appState.exams].map(ex => ({ ...ex, daysLeft: getDaysRemaining(ex.date) }))
+            const sortedExams = [...(appState.exams || [])].map(ex => ({ ...ex, daysLeft: getDaysRemaining(ex.date) }))
                 .sort((a, b) => {
                     if (a.daysLeft === null) return 1;
                     if (b.daysLeft === null) return -1;
@@ -413,7 +381,7 @@
             const list = document.getElementById('todos-list');
             list.innerHTML = '';
 
-            const sortedTodos = [...appState.todos].sort((a, b) => (a.done !== b.done ? (a.done ? 1 : -1) : a.priority - b.priority));
+            const sortedTodos = [...(appState.todos || [])].sort((a, b) => (a.done !== b.done ? (a.done ? 1 : -1) : a.priority - b.priority));
             const priorityBadges = {
                 1: { text: 'فوری', cls: 'bg-rose-100 text-rose-700 border-rose-200' },
                 2: { text: 'مهم', cls: 'bg-amber-100 text-amber-800 border-amber-200' },
@@ -545,7 +513,7 @@
         function openConfigModal() {
             document.getElementById('sb-url').value = localStorage.getItem('sb_url') || '';
             document.getElementById('sb-key').value = localStorage.getItem('sb_key') || '';
-            document.getElementById('sb-room').value = localStorage.getItem('sb_room') || 'arshia-main';
+            document.getElementById('sb-room').value = localStorage.getItem('sb_room') || '';
             const modal = document.getElementById('config-modal');
             modal.classList.remove('hidden'); modal.classList.add('flex');
         }
@@ -558,12 +526,22 @@
         function saveSupabaseConfig() {
             const url = document.getElementById('sb-url').value.trim();
             const key = document.getElementById('sb-key').value.trim();
-            const room = document.getElementById('sb-room').value.trim() || 'arshia-main';
-            if (!url || !key) {
-                localStorage.removeItem('sb_url'); localStorage.removeItem('sb_key');
-            } else {
-                localStorage.setItem('sb_url', url); localStorage.setItem('sb_key', key); localStorage.setItem('sb_room', room);
+            const room = document.getElementById('sb-room').value.trim();
+            if (!url || !key || !room) {
+                return alert('لطفاً Project URL، کلید و یک شناسه اتاق دلخواه وارد کنید.');
             }
+            localStorage.setItem('sb_url', url);
+            localStorage.setItem('sb_key', key);
+            localStorage.setItem('sb_room', room);
+            location.reload();
+        }
+
+        function disconnectSupabase() {
+            localStorage.removeItem('sb_url');
+            localStorage.removeItem('sb_key');
+            localStorage.removeItem('sb_room');
+            localStorage.removeItem('planner_local_data');
+            localStorage.removeItem('arshia_planner_data');
             location.reload();
         }
 
