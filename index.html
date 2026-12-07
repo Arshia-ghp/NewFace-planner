@@ -349,16 +349,58 @@
             syncData();
         }
 
+        function jalaliToGregorianFallback(jy, jm, jd) {
+            jy = parseInt(jy, 10);
+            jm = parseInt(jm, 10);
+            jd = parseInt(jd, 10);
+            var sal_a = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+            var gy = (jy <= 979) ? 621 : 1600;
+            jy -= (jy <= 979) ? 0 : 979;
+            var days = (365 * jy) + (parseInt(jy / 33) * 8) + parseInt(((jy % 33) + 3) / 4) + 78 + jd + ((jm < 7) ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
+            gy += 400 * parseInt(days / 146097);
+            days %= 146097;
+            if (days > 36524) {
+                gy += 100 * parseInt(--days / 36524);
+                days %= 36524;
+                if (days >= 365) days++;
+            }
+            gy += 4 * parseInt(days / 1461);
+            days %= 1461;
+            gy += parseInt((days - 1) / 365);
+            if (days > 365) days = (days - 1) % 365;
+            var gd = days + 1;
+            var sal_a_leap = [0, 31, ((gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+            var gm;
+            for (gm = 0; gm < 13 && gd > sal_a_leap[gm]; gm++) {
+                gd -= sal_a_leap[gm];
+            }
+            return { gy: gy, gm: gm, gd: gd };
+        }
+
         function getDaysRemaining(jalaliDateStr) {
             try {
-                const parts = jalaliDateStr.trim().split('/');
+                const normalized = String(jalaliDateStr || '')
+                    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+                    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+                    .trim();
+                const parts = normalized.split('/');
                 if (parts.length !== 3) return null;
-                const greg = jalaali.toGregorian(parseInt(parts[0]), parseInt(parts[1]), parseInt(parts[2]));
+                const jy = parseInt(parts[0], 10);
+                const jm = parseInt(parts[1], 10);
+                const jd = parseInt(parts[2], 10);
+                if (!jy || !jm || !jd) return null;
+
+                const greg = (window.jalaali && typeof window.jalaali.toGregorian === 'function')
+                    ? window.jalaali.toGregorian(jy, jm, jd)
+                    : jalaliToGregorianFallback(jy, jm, jd);
+
                 const targetDate = new Date(greg.gy, greg.gm - 1, greg.gd);
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
                 return Math.ceil((targetDate - today) / (1000 * 60 * 60 * 24));
-            } catch (e) { return null; }
+            } catch (e) {
+                return null;
+            }
         }
 
         function renderSchedule() {
