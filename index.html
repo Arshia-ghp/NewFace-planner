@@ -40,6 +40,13 @@
                 <button onclick="openConfigModal()" class="text-xs bg-emerald-600 hover:bg-emerald-500 px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 font-medium transition">
                     <i data-lucide="cloud" class="w-4 h-4"></i> اتصال Supabase
                 </button>
+                <button onclick="exportPlannerJSON()" class="text-xs bg-indigo-700 hover:bg-indigo-600 px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition">
+                    <i data-lucide="upload" class="w-4 h-4"></i> خروجی JSON
+                </button>
+                <label class="text-xs bg-amber-600 hover:bg-amber-500 px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-medium transition cursor-pointer">
+                    <i data-lucide="download" class="w-4 h-4"></i> ورود JSON
+                    <input type="file" id="json-import-input" accept=".json,application/json" onchange="importPlannerJSON(event)" class="hidden">
+                </label>
             </div>
         </div>
     </header>
@@ -276,7 +283,11 @@
             localStorage.setItem('planner_local_data', JSON.stringify(appState));
             renderAll();
             if (sbClient && roomId) {
-                await sbClient.from('planner_sync').upsert({ id: roomId, data: appState });
+                try {
+                    await sbClient.from('planner_sync').upsert({ id: roomId, data: appState });
+                } catch (e) {
+                    console.error("Sync Error:", e);
+                }
             }
         }
 
@@ -339,6 +350,7 @@
                 });
                 grid.appendChild(row);
             });
+            lucide.createIcons();
         }
 
         function renderExams() {
@@ -543,6 +555,44 @@
             localStorage.removeItem('planner_local_data');
             localStorage.removeItem('arshia_planner_data');
             location.reload();
+        }
+
+        function exportPlannerJSON() {
+            const dataStr = JSON.stringify(appState, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'planner-backup.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importPlannerJSON(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || typeof parsed !== 'object') {
+                        return alert('فایل JSON معتبر نیست.');
+                    }
+                    appState = {
+                        classes: Array.isArray(parsed.classes) ? parsed.classes : [],
+                        exams: Array.isArray(parsed.exams) ? parsed.exams : [],
+                        todos: Array.isArray(parsed.todos) ? parsed.todos : []
+                    };
+                    syncData();
+                    alert('اطلاعات با موفقیت وارد شد.');
+                } catch (err) {
+                    alert('خطا در خواندن فایل JSON.');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
         }
 
         renderAll();
