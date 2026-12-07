@@ -7,38 +7,19 @@
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- کتابخانه تبدیل تاریخ شمسی -->
     <script src="https://cdn.jsdelivr.net/npm/jalaali-js/dist/jalaali.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
-        body {
-            font-family: 'Vazirmatn', sans-serif;
-            background-color: #f3f4f6;
-            color: #1f2937;
-        }
-        /* اسکرول بار زیبا برای جدول زمانی */
-        .schedule-scroll::-webkit-scrollbar {
-            height: 8px;
-        }
-        .schedule-scroll::-webkit-scrollbar-track {
-            background: #e5e7eb;
-            border-radius: 10px;
-        }
-        .schedule-scroll::-webkit-scrollbar-thumb {
-            background: #9ca3af;
-            border-radius: 10px;
-        }
-        .glass-card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(229, 231, 235, 0.8);
-            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
-        }
+        body { font-family: 'Vazirmatn', sans-serif; background-color: #f3f4f6; color: #1f2937; }
+        .schedule-scroll::-webkit-scrollbar { height: 8px; }
+        .schedule-scroll::-webkit-scrollbar-track { background: #e5e7eb; border-radius: 10px; }
+        .schedule-scroll::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 10px; }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(229, 231, 235, 0.8); box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05); }
     </style>
 </head>
 <body class="pb-12">
 
-    <!-- هدر برنامه -->
     <header class="bg-gradient-to-l from-indigo-900 via-indigo-800 to-blue-900 text-white py-5 px-6 shadow-lg mb-6">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-3">
@@ -51,14 +32,13 @@
                 </div>
             </div>
 
-            <!-- وضعیت همگام‌سازی و هدف هفته -->
             <div class="flex flex-wrap items-center gap-3">
                 <div id="sync-status" class="flex items-center gap-1.5 text-xs bg-white/10 px-3 py-1.5 rounded-full">
                     <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="sync-dot"></span>
                     <span id="sync-text">حالت آفلاین (ذخیره در مرورگر)</span>
                 </div>
-                <button onclick="openConfigModal()" class="text-xs bg-indigo-700 hover:bg-indigo-600 px-3 py-1.5 rounded-lg flex items-center gap-1 transition">
-                    <i data-lucide="cloud" class="w-4 h-4"></i> اتصال ابری (گوشی/لپ‌تاپ)
+                <button onclick="openConfigModal()" class="text-xs bg-emerald-600 hover:bg-emerald-500 px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 font-medium transition">
+                    <i data-lucide="cloud" class="w-4 h-4"></i> اتصال Supabase
                 </button>
             </div>
         </div>
@@ -66,24 +46,20 @@
 
     <main class="max-w-7xl mx-auto px-4 space-y-6">
 
-        <!-- بخش ۱: جدول برنامه هفتگی -->
+        <!-- برنامه هفتگی -->
         <section class="glass-card rounded-2xl p-5">
             <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
                 <div class="flex items-center gap-2">
                     <i data-lucide="clock" class="w-5 h-5 text-indigo-600"></i>
                     <h2 class="text-lg font-bold text-gray-800">برنامه هفتگی (کلاس‌ها و رویدادها)</h2>
                 </div>
-                <div class="flex gap-2">
-                    <button onclick="openScheduleModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition">
-                        <i data-lucide="plus" class="w-4 h-4"></i> افزودن برنامه / کلاس
-                    </button>
-                </div>
+                <button onclick="openScheduleModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition">
+                    <i data-lucide="plus" class="w-4 h-4"></i> افزودن برنامه / کلاس
+                </button>
             </div>
 
-            <!-- گرید جدول زمانی -->
             <div class="overflow-x-auto schedule-scroll pb-2">
                 <div class="min-w-[1100px] border border-gray-200 rounded-xl overflow-hidden bg-white">
-                    <!-- هدر ساعات (6 تا 23) -->
                     <div class="grid grid-cols-[100px_repeat(36,minmax(0,1fr))] bg-indigo-900 text-white text-xs font-medium border-b border-indigo-800">
                         <div class="p-2.5 text-center border-l border-indigo-700 font-bold">روز / ساعت</div>
                         <script>
@@ -92,49 +68,37 @@
                             }
                         </script>
                     </div>
-
-                    <!-- ردیف‌های روزهای هفته -->
-                    <div id="schedule-grid" class="divide-y divide-gray-200">
-                        <!-- با جاوااسکریپت پر می‌شود -->
-                    </div>
+                    <div id="schedule-grid" class="divide-y divide-gray-200"></div>
                 </div>
             </div>
-            <p class="text-xs text-gray-400 mt-2 flex items-center gap-1">
-                <i data-lucide="info" class="w-3.5 h-3.5"></i> برای ویرایش یا حذف هر کلاس/برنامه، کافیست روی باکس آن کلیک کنید.
-            </p>
         </section>
 
-        <!-- بخش ۲ و ۳: امتحانات و تسک‌ها (دو ستونه در دسکتاپ) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-            <!-- ستون امتحانات، کوییزها و ددلاین‌ها (7 ستون) -->
+            <!-- امتحانات -->
             <section class="lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col">
                 <div class="flex justify-between items-center mb-4">
                     <div class="flex items-center gap-2">
                         <i data-lucide="graduation-cap" class="w-5 h-5 text-rose-600"></i>
                         <h2 class="text-lg font-bold text-gray-800">امتحانات، کوییزها و ددلاین‌ها</h2>
                     </div>
-                    <button onclick="openExamModal()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs md:text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition">
+                    <button onclick="toggleExamForm(true)" class="bg-rose-600 hover:bg-rose-700 text-white text-xs md:text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition">
                         <i data-lucide="plus" class="w-4 h-4"></i> افزودن رویداد
                     </button>
                 </div>
 
-                <!-- فرم سریع افزودن امتحان (مخفی به صورت پیش‌فرض) -->
                 <div id="exam-form-box" class="hidden bg-rose-50/70 border border-rose-200 rounded-xl p-4 mb-4">
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                        <input type="text" id="exam-title" placeholder="نام درس / پروژه (مثلا: هوش مصنوعی)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500">
-                        <select id="exam-type" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500">
+                        <input type="text" id="exam-title" placeholder="نام درس / پروژه" class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                        <select id="exam-type" class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
                             <option value="میانترم">میانترم</option>
                             <option value="پایانترم">پایانترم</option>
                             <option value="کوییز">کوییز</option>
                             <option value="پروژه / ددلاین">پروژه / ددلاین</option>
                         </select>
-                        <div class="flex gap-1">
-                            <input type="text" id="exam-date" placeholder="تاریخ شمسی: 1405/09/25" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-left dir-ltr focus:outline-none focus:border-rose-500">
-                        </div>
+                        <input type="text" id="exam-date" placeholder="تاریخ شمسی: 1405/09/25" class="border border-gray-300 rounded-lg px-3 py-2 text-sm text-left dir-ltr">
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
-                        <input type="text" id="exam-time" placeholder="ساعت (اختیاری - مثلا 10:30)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500">
+                        <input type="text" id="exam-time" placeholder="ساعت (اختیاری - مثلا 10:30)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
                         <div class="flex justify-end gap-2">
                             <button onclick="toggleExamForm(false)" class="px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-200 rounded-lg">انصراف</button>
                             <button onclick="saveExam()" class="px-4 py-1.5 text-sm bg-rose-600 text-white rounded-lg hover:bg-rose-700">ذخیره</button>
@@ -144,91 +108,71 @@
 
                 <div class="overflow-x-auto flex-1">
                     <table class="w-full text-sm text-right">
-                        <thead class="bg-gray-100 text-gray-600 text-xs uppercase rounded-lg">
+                        <thead class="bg-gray-100 text-gray-600 text-xs uppercase">
                             <tr>
                                 <th class="py-2.5 px-3 rounded-r-lg">درس / پروژه</th>
                                 <th class="py-2.5 px-3">نوع</th>
                                 <th class="py-2.5 px-3">تاریخ (شمسی)</th>
                                 <th class="py-2.5 px-3 text-center">باقی‌مانده</th>
-                                <th class="py-2.5 px-2 rounded-l-lg text-center">عملیات</th>
+                                <th class="py-2.5 px-2 rounded-l-lg text-center">حذف</th>
                             </tr>
                         </thead>
-                        <tbody id="exams-list" class="divide-y divide-gray-100">
-                            <!-- با جاوااسکریپت پر می‌شود -->
-                        </tbody>
+                        <tbody id="exams-list" class="divide-y divide-gray-100"></tbody>
                     </table>
                 </div>
             </section>
 
-            <!-- ستون تسک‌ها و To-Do List (5 ستون) -->
+            <!-- تسک‌ها -->
             <section class="lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col">
                 <div class="flex justify-between items-center mb-4">
                     <div class="flex items-center gap-2">
                         <i data-lucide="check-square" class="w-5 h-5 text-emerald-600"></i>
                         <h2 class="text-lg font-bold text-gray-800">تسک‌ها و کارهای روزمره</h2>
                     </div>
-                    <span class="text-xs text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">مرتب‌سازی خودکار بر اساس اهمیت</span>
+                    <span class="text-xs text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">مرتب‌سازی بر اساس اهمیت</span>
                 </div>
 
-                <!-- فرم افزودن تسک -->
                 <div class="flex flex-col sm:flex-row gap-2 mb-4">
-                    <input type="text" id="todo-input" onkeypress="if(event.key==='Enter') addTodo()" placeholder="عنوان کار جدید..." class="flex-1 border border-gray-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-500">
-                    <select id="todo-priority" class="border border-gray-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:border-emerald-500">
-                        <option value="1">🔴 فوری و حیاتی</option>
+                    <input type="text" id="todo-input" onkeypress="if(event.key==='Enter') addTodo()" placeholder="عنوان کار جدید..." class="flex-1 border border-gray-300 rounded-xl px-3.5 py-2 text-sm">
+                    <select id="todo-priority" class="border border-gray-300 rounded-xl px-3 py-2 text-sm bg-white">
+                        <option value="1">🔴 فوری</option>
                         <option value="2" selected>🟠 مهم</option>
                         <option value="3">🔵 عادی</option>
                     </select>
-                    <button onclick="addTodo()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition flex items-center justify-center gap-1">
-                        <i data-lucide="plus" class="w-4 h-4"></i> ثبت
-                    </button>
+                    <button onclick="addTodo()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition">ثبت</button>
                 </div>
 
-                <!-- لیست تسک‌ها -->
-                <div id="todos-list" class="space-y-2.5 flex-1 overflow-y-auto max-h-[450px] pr-1">
-                    <!-- با جاوااسکریپت پر می‌شود -->
-                </div>
+                <div id="todos-list" class="space-y-2.5 flex-1 overflow-y-auto max-h-[450px] pr-1"></div>
             </section>
         </div>
     </main>
 
-    <!-- مودال افزودن/ویرایش برنامه هفتگی -->
+    <!-- مودال برنامه هفتگی -->
     <div id="schedule-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
             <h3 id="modal-schedule-title" class="text-lg font-bold text-gray-800 mb-4">افزودن برنامه به جدول هفتگی</h3>
             <input type="hidden" id="edit-class-id">
-            
             <div class="space-y-3.5">
                 <div>
                     <label class="block text-xs font-medium text-gray-600 mb-1">نام کلاس یا رویداد</label>
-                    <input type="text" id="class-name" placeholder="مثلا: الکترونیک ۱ یا همایش هوش مصنوعی" class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="class-name" class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-sm">
                 </div>
-
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-medium text-gray-600 mb-1">روز هفته</label>
                         <select id="class-day" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm bg-white">
-                            <option value="0">شنبه</option>
-                            <option value="1">یکشنبه</option>
-                            <option value="2">دوشنبه</option>
-                            <option value="3">سه‌شنبه</option>
-                            <option value="4">چهارشنبه</option>
-                            <option value="5">پنج‌شنبه</option>
-                            <option value="6">جمعه</option>
+                            <option value="0">شنبه</option><option value="1">یکشنبه</option><option value="2">دوشنبه</option>
+                            <option value="3">سه‌شنبه</option><option value="4">چهارشنبه</option><option value="5">پنج‌شنبه</option><option value="6">جمعه</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-gray-600 mb-1">رنگ باکس</label>
                         <select id="class-color" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm bg-white">
-                            <option value="blue">آبی (تخصصی)</option>
-                            <option value="amber">زرد / نارنجی</option>
-                            <option value="emerald">سبز</option>
-                            <option value="purple">بنفش</option>
-                            <option value="rose">قرمز / صورتی</option>
-                            <option value="cyan">فیروزه‌ای</option>
+                            <option value="blue">آبی</option><option value="amber">زرد / نارنجی</option><option value="emerald">سبز</option>
+                            <option value="purple">بنفش</option><option value="rose">قرمز / صورتی</option><option value="cyan">فیروزه‌ای</option>
                         </select>
                     </div>
                 </div>
-
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-medium text-gray-600 mb-1">ساعت شروع</label>
@@ -240,40 +184,42 @@
                     </div>
                 </div>
             </div>
-
             <div class="flex justify-between items-center mt-6 pt-4 border-t border-gray-100">
-                <button id="delete-class-btn" onclick="deleteClass()" class="hidden text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-xl text-sm flex items-center gap-1">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i> حذف برنامه
-                </button>
+                <button id="delete-class-btn" onclick="deleteClass()" class="hidden text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-xl text-sm">حذف برنامه</button>
                 <div class="flex gap-2 mr-auto">
                     <button onclick="closeScheduleModal()" class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-xl">انصراف</button>
-                    <button onclick="saveClass()" class="px-5 py-2 text-sm bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 font-medium">ذخیره تغییرات</button>
+                    <button onclick="saveClass()" class="px-5 py-2 text-sm bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 font-medium">ذخیره</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- مودال تنظیمات اتصال ابری Firebase -->
+    <!-- مودال تنظیمات Supabase -->
     <div id="config-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl">
-            <h3 class="text-lg font-bold text-gray-800 mb-2">همگام‌سازی بین گوشی و لپ‌تاپ</h3>
-            <p class="text-xs text-gray-500 mb-4 leading-relaxed">
-                برای اینکه اطلاعات بین گوشی و لپ‌تاپ مشترک شود، کد تنظیمات Firebase خود را در کادر زیر قرار دهید (راهنمای قدم به قدم را در پیام ببینید).
-            </p>
-            <textarea id="firebase-config-input" rows="6" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "..."}' class="w-full border border-gray-300 rounded-xl p-3 text-xs font-mono text-left dir-ltr focus:outline-none focus:border-indigo-500"></textarea>
-            <div class="flex justify-end gap-2 mt-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <h3 class="text-lg font-bold text-gray-800 mb-3">اتصال به Supabase</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Project URL</label>
+                    <input type="text" id="sb-url" placeholder="https://xxxx.supabase.co" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs font-mono text-left dir-ltr">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">anon public key</label>
+                    <textarea id="sb-key" rows="3" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full border border-gray-300 rounded-xl p-3 text-xs font-mono text-left dir-ltr"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">شناسه اتاق شخصی (در گوشی و لپ‌تاپ یکسان بزن)</label>
+                    <input type="text" id="sb-room" value="arshia-main" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs font-mono text-left dir-ltr">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-5">
                 <button onclick="closeConfigModal()" class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-xl">بستن</button>
-                <button onclick="saveFirebaseConfig()" class="px-5 py-2 text-sm bg-indigo-600 text-white rounded-xl hover:bg-indigo-700">اتصال و ذخیره</button>
+                <button onclick="saveSupabaseConfig()" class="px-5 py-2 text-sm bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 font-medium">اتصال و ذخیره</button>
             </div>
         </div>
     </div>
 
-    <!-- اسکریپت‌های اصلی برنامه و Firebase -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-        // دیتای پیش‌فرض استخراج شده از فایل اکسل شما
+    <script>
         const defaultData = {
             classes: [
                 { id: 'c1', name: 'الکترونیک ۱', day: 0, start: '08:00', end: '09:30', color: 'blue' },
@@ -316,108 +262,100 @@
         };
 
         let appState = JSON.parse(localStorage.getItem('arshia_planner_data')) || defaultData;
-        let db = null;
-        let docRef = null;
+        let sbClient = null;
+        let roomId = localStorage.getItem('sb_room') || 'arshia-main';
 
-        // اتصال به Firebase در صورت وجود تنظیمات
-        const savedConfig = localStorage.getItem('arshia_firebase_config');
-        if (savedConfig) {
+        async function initSupabase() {
+            const url = localStorage.getItem('sb_url');
+            const key = localStorage.getItem('sb_key');
+            if (!url || !key) return;
+
             try {
-                const firebaseConfig = JSON.parse(savedConfig);
-                const app = initializeApp(firebaseConfig);
-                db = getFirestore(app);
-                docRef = doc(db, "planners", "arshia_main_planner");
+                sbClient = window.supabase.createClient(url, key);
+                const { data, error } = await sbClient.from('planner_sync').select('data').eq('id', roomId).maybeSingle();
+
+                if (error) throw error;
 
                 document.getElementById('sync-dot').className = "w-2 h-2 rounded-full bg-emerald-400";
-                document.getElementById('sync-text').innerText = "متصل به فضای ابری (همگام)";
+                document.getElementById('sync-text').innerText = "متصل به Supabase (همگام)";
 
-                // گوش دادن به تغییرات لحظه‌ای از گوشی یا لپ‌تاپ
-                onSnapshot(docRef, (docSnap) => {
-                    if (docSnap.exists()) {
-                        appState = docSnap.data();
-                        localStorage.setItem('arshia_planner_data', JSON.stringify(appState));
-                        renderAll();
-                    } else {
-                        syncData(); // اولین بار دیتای پیش‌فرض را در کلود می‌ریزد
-                    }
-                });
+                if (data && data.data) {
+                    appState = data.data;
+                    localStorage.setItem('arshia_planner_data', JSON.stringify(appState));
+                    renderAll();
+                } else {
+                    await syncData();
+                }
+
+                // گوش دادن به تغییرات لحظه‌ای
+                sbClient.channel('planner-changes')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'planner_sync', filter: `id=eq.${roomId}` }, payload => {
+                        if (payload.new && payload.new.data) {
+                            appState = payload.new.data;
+                            localStorage.setItem('arshia_planner_data', JSON.stringify(appState));
+                            renderAll();
+                        }
+                    })
+                    .subscribe();
+
             } catch (e) {
-                console.error("خطا در اتصال فایربیس:", e);
+                console.error("Supabase Error:", e);
+                document.getElementById('sync-text').innerText = "خطا در اتصال Supabase";
             }
         }
 
-        // تابع ذخیره در حافظه محلی و فضای ابری
-        window.syncData = async function() {
+        async function syncData() {
             localStorage.setItem('arshia_planner_data', JSON.stringify(appState));
             renderAll();
-            if (docRef) {
-                try {
-                    await setDoc(docRef, appState);
-                } catch (e) {
-                    console.error("خطا در همگام‌سازی:", e);
-                }
+            if (sbClient) {
+                await sbClient.from('planner_sync').upsert({ id: roomId, data: appState });
             }
-        };
+        }
 
-        // محاسبه اختلاف روز تاریخ شمسی تا امروز
         function getDaysRemaining(jalaliDateStr) {
             try {
                 const parts = jalaliDateStr.trim().split('/');
                 if (parts.length !== 3) return null;
-                const jy = parseInt(parts[0]);
-                const jm = parseInt(parts[1]);
-                const jd = parseInt(parts[2]);
-
-                const greg = jalaali.toGregorian(jy, jm, jd);
+                const greg = jalaali.toGregorian(parseInt(parts[0]), parseInt(parts[1]), parseInt(parts[2]));
                 const targetDate = new Date(greg.gy, greg.gm - 1, greg.gd);
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
-
-                const diffTime = targetDate - today;
-                return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-            } catch (e) {
-                return null;
-            }
+                return Math.ceil((targetDate - today) / (1000 * 60 * 60 * 24));
+            } catch (e) { return null; }
         }
 
-        // رندر کردن جدول هفتگی
         function renderSchedule() {
             const days = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
             const grid = document.getElementById('schedule-grid');
             grid.innerHTML = '';
 
             const colorClasses = {
-                blue: 'bg-blue-100 border-blue-400 text-blue-900 hover:bg-blue-200',
-                amber: 'bg-amber-100 border-amber-400 text-amber-900 hover:bg-amber-200',
-                emerald: 'bg-emerald-100 border-emerald-400 text-emerald-900 hover:bg-emerald-200',
-                purple: 'bg-purple-100 border-purple-400 text-purple-900 hover:bg-purple-200',
-                rose: 'bg-rose-100 border-rose-400 text-rose-900 hover:bg-rose-200',
-                cyan: 'bg-cyan-100 border-cyan-400 text-cyan-900 hover:bg-cyan-200'
+                blue: 'bg-blue-100 border-blue-400 text-blue-900',
+                amber: 'bg-amber-100 border-amber-400 text-amber-900',
+                emerald: 'bg-emerald-100 border-emerald-400 text-emerald-900',
+                purple: 'bg-purple-100 border-purple-400 text-purple-900',
+                rose: 'bg-rose-100 border-rose-400 text-rose-900',
+                cyan: 'bg-cyan-100 border-cyan-400 text-cyan-900'
             };
 
             days.forEach((dayName, dayIdx) => {
                 const row = document.createElement('div');
-                row.className = `grid grid-cols-[100px_repeat(36,minmax(0,1fr))] min-h-[64px] items-center relative ${dayIdx === 6 ? 'bg-rose-50/40' : 'hover:bg-gray-50/60'}`;
+                row.className = `grid grid-cols-[100px_repeat(36,minmax(0,1fr))] min-h-[64px] items-center relative ${dayIdx === 6 ? 'bg-rose-50/40' : ''}`;
 
-                // ستون نام روز
                 const dayCell = document.createElement('div');
                 dayCell.className = `h-full flex items-center justify-center font-bold text-xs border-l border-gray-200 ${dayIdx === 6 ? 'bg-rose-100 text-rose-800' : 'bg-indigo-50/70 text-indigo-950'}`;
                 dayCell.innerText = dayName;
                 row.appendChild(dayCell);
 
-                // خطوط پس‌زمینه ساعت‌ها
                 for (let i = 0; i < 36; i++) {
                     const cell = document.createElement('div');
                     cell.className = `h-full border-l ${i % 2 === 1 ? 'border-gray-200' : 'border-gray-100 border-dashed'}`;
                     row.appendChild(cell);
                 }
 
-                // قرار دادن کلاس‌های مربوط به این روز
-                const dayClasses = appState.classes.filter(c => parseInt(c.day) === dayIdx);
-                dayClasses.forEach(cls => {
+                appState.classes.filter(c => parseInt(c.day) === dayIdx).forEach(cls => {
                     const [sh, sm] = cls.start.split(':').map(Number);
                     const [eh, em] = cls.end.split(':').map(Number);
-
                     const startCol = (sh - 6) * 2 + (sm >= 30 ? 1 : 0) + 2;
                     const endCol = (eh - 6) * 2 + (em >= 30 ? 1 : 0) + 2;
 
@@ -427,79 +365,55 @@
                         box.style.gridRow = '1';
                         box.onclick = () => openScheduleModal(cls);
                         box.className = `m-1 p-1.5 rounded-lg border text-center cursor-pointer transition shadow-sm flex flex-col justify-center items-center z-10 overflow-hidden ${colorClasses[cls.color] || colorClasses.blue}`;
-                        box.innerHTML = `
-                            <span class="font-bold text-[11px] leading-tight line-clamp-2">${cls.name}</span>
-                            <span class="text-[9px] opacity-80 mt-0.5 dir-ltr">${cls.start} - ${cls.end}</span>
-                        `;
+                        box.innerHTML = `<span class="font-bold text-[11px] leading-tight line-clamp-2">${cls.name}</span><span class="text-[9px] opacity-80 mt-0.5 dir-ltr">${cls.start} - ${cls.end}</span>`;
                         row.appendChild(box);
                     }
                 });
-
                 grid.appendChild(row);
             });
         }
 
-        // رندر کردن لیست امتحانات (مرتب شده بر اساس روز باقی‌مانده)
         function renderExams() {
             const tbody = document.getElementById('exams-list');
             tbody.innerHTML = '';
 
-            // محاسبه روز باقی‌مانده و مرتب‌سازی (نزدیک‌ترین‌ها بالا، گذشته آخر)
-            const sortedExams = [...appState.exams].map(ex => {
-                return { ...ex, daysLeft: getDaysRemaining(ex.date) };
-            }).sort((a, b) => {
-                if (a.daysLeft === null) return 1;
-                if (b.daysLeft === null) return -1;
-                if (a.daysLeft < 0 && b.daysLeft >= 0) return 1;
-                if (b.daysLeft < 0 && a.daysLeft >= 0) return -1;
-                return a.daysLeft - b.daysLeft;
-            });
+            const sortedExams = [...appState.exams].map(ex => ({ ...ex, daysLeft: getDaysRemaining(ex.date) }))
+                .sort((a, b) => {
+                    if (a.daysLeft === null) return 1;
+                    if (b.daysLeft === null) return -1;
+                    if (a.daysLeft < 0 && b.daysLeft >= 0) return 1;
+                    if (b.daysLeft < 0 && a.daysLeft >= 0) return -1;
+                    return a.daysLeft - b.daysLeft;
+                });
 
             sortedExams.forEach(ex => {
                 const tr = document.createElement('tr');
-                tr.className = 'hover:bg-gray-50 transition';
-
+                tr.className = 'hover:bg-gray-50';
                 let badgeHtml = '';
-                if (ex.daysLeft === null) {
-                    badgeHtml = `<span class="text-gray-400 text-xs">نامشخص</span>`;
-                } else if (ex.daysLeft < 0) {
-                    badgeHtml = `<span class="bg-gray-100 text-gray-400 px-2.5 py-1 rounded-full text-xs">گذشته</span>`;
-                } else if (ex.daysLeft === 0) {
-                    badgeHtml = `<span class="bg-rose-600 text-white px-2.5 py-1 rounded-full text-xs font-bold animate-pulse">امروز!</span>`;
-                } else if (ex.daysLeft <= 3) {
-                    badgeHtml = `<span class="bg-rose-100 text-rose-700 border border-rose-300 px-2.5 py-1 rounded-full text-xs font-bold">${ex.daysLeft} روز</span>`;
-                } else if (ex.daysLeft <= 10) {
-                    badgeHtml = `<span class="bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full text-xs font-medium">${ex.daysLeft} روز</span>`;
-                } else {
-                    badgeHtml = `<span class="bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full text-xs">${ex.daysLeft} روز</span>`;
-                }
+                if (ex.daysLeft === null) badgeHtml = `<span class="text-gray-400 text-xs">نامشخص</span>`;
+                else if (ex.daysLeft < 0) badgeHtml = `<span class="bg-gray-100 text-gray-400 px-2.5 py-1 rounded-full text-xs">گذشته</span>`;
+                else if (ex.daysLeft === 0) badgeHtml = `<span class="bg-rose-600 text-white px-2.5 py-1 rounded-full text-xs font-bold">امروز!</span>`;
+                else if (ex.daysLeft <= 3) badgeHtml = `<span class="bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full text-xs font-bold">${ex.daysLeft} روز</span>`;
+                else if (ex.daysLeft <= 10) badgeHtml = `<span class="bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full text-xs font-medium">${ex.daysLeft} روز</span>`;
+                else badgeHtml = `<span class="bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full text-xs">${ex.daysLeft} روز</span>`;
 
                 tr.innerHTML = `
                     <td class="py-3 px-3 font-medium text-gray-800">${ex.title}</td>
                     <td class="py-3 px-3 text-xs text-gray-500">${ex.type}</td>
                     <td class="py-3 px-3 text-xs text-gray-600 dir-ltr text-right">${ex.time ? ex.time + ' • ' : ''}${ex.date}</td>
                     <td class="py-3 px-3 text-center">${badgeHtml}</td>
-                    <td class="py-3 px-2 text-center">
-                        <button onclick="deleteExam('${ex.id}')" class="text-gray-400 hover:text-rose-600 p-1 rounded transition" title="حذف">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                    </td>
+                    <td class="py-3 px-2 text-center"><button onclick="deleteExam('${ex.id}')" class="text-gray-400 hover:text-rose-600 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
                 `;
                 tbody.appendChild(tr);
             });
             lucide.createIcons();
         }
 
-        // رندر کردن تسک‌ها (مرتب شده بر اساس اهمیت و انجام نشده بودن)
         function renderTodos() {
             const list = document.getElementById('todos-list');
             list.innerHTML = '';
 
-            const sortedTodos = [...appState.todos].sort((a, b) => {
-                if (a.done !== b.done) return a.done ? 1 : -1;
-                return a.priority - b.priority;
-            });
-
+            const sortedTodos = [...appState.todos].sort((a, b) => (a.done !== b.done ? (a.done ? 1 : -1) : a.priority - b.priority));
             const priorityBadges = {
                 1: { text: 'فوری', cls: 'bg-rose-100 text-rose-700 border-rose-200' },
                 2: { text: 'مهم', cls: 'bg-amber-100 text-amber-800 border-amber-200' },
@@ -509,18 +423,15 @@
             sortedTodos.forEach(todo => {
                 const p = priorityBadges[todo.priority] || priorityBadges[3];
                 const item = document.createElement('div');
-                item.className = `flex items-center justify-between p-3 rounded-xl border transition ${todo.done ? 'bg-gray-50 border-gray-200 opacity-60' : 'bg-white border-gray-200 hover:border-emerald-300 shadow-sm'}`;
-
+                item.className = `flex items-center justify-between p-3 rounded-xl border transition ${todo.done ? 'bg-gray-50 border-gray-200 opacity-60' : 'bg-white border-gray-200 shadow-sm'}`;
                 item.innerHTML = `
                     <div class="flex items-center gap-3 flex-1 cursor-pointer" onclick="toggleTodo('${todo.id}')">
-                        <input type="checkbox" ${todo.done ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 rounded cursor-pointer">
+                        <input type="checkbox" ${todo.done ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 rounded">
                         <span class="text-sm ${todo.done ? 'line-through text-gray-400' : 'text-gray-800 font-medium'}">${todo.text}</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="text-[11px] px-2 py-0.5 rounded-md border ${p.cls}">${p.text}</span>
-                        <button onclick="deleteTodo('${todo.id}')" class="text-gray-400 hover:text-rose-600 p-1">
-                            <i data-lucide="x" class="w-4 h-4"></i>
-                        </button>
+                        <button onclick="deleteTodo('${todo.id}')" class="text-gray-400 hover:text-rose-600 p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
                     </div>
                 `;
                 list.appendChild(item);
@@ -528,78 +439,43 @@
             lucide.createIcons();
         }
 
-        function renderAll() {
-            renderSchedule();
-            renderExams();
-            renderTodos();
-        }
+        function renderAll() { renderSchedule(); renderExams(); renderTodos(); }
 
-        // توابع مربوط به فرم‌ها و دکمه‌ها
-        window.addTodo = function() {
+        function addTodo() {
             const input = document.getElementById('todo-input');
             const priority = parseInt(document.getElementById('todo-priority').value);
             if (!input.value.trim()) return;
-
-            appState.todos.push({
-                id: 't_' + Date.now(),
-                text: input.value.trim(),
-                priority: priority,
-                done: false
-            });
+            appState.todos.push({ id: 't_' + Date.now(), text: input.value.trim(), priority, done: false });
             input.value = '';
             syncData();
-        };
+        }
 
-        window.toggleTodo = function(id) {
+        function toggleTodo(id) {
             const todo = appState.todos.find(t => t.id === id);
-            if (todo) {
-                todo.done = !todo.done;
-                syncData();
-            }
-        };
+            if (todo) { todo.done = !todo.done; syncData(); }
+        }
 
-        window.deleteTodo = function(id) {
-            appState.todos = appState.todos.filter(t => t.id !== id);
-            syncData();
-        };
+        function deleteTodo(id) { appState.todos = appState.todos.filter(t => t.id !== id); syncData(); }
+        function toggleExamForm(show) { document.getElementById('exam-form-box').classList.toggle('hidden', !show); }
 
-        window.openExamModal = () => toggleExamForm(true);
-        window.toggleExamForm = function(show) {
-            const box = document.getElementById('exam-form-box');
-            box.classList.toggle('hidden', !show);
-        };
-
-        window.saveExam = function() {
+        function saveExam() {
             const title = document.getElementById('exam-title').value.trim();
             const type = document.getElementById('exam-type').value;
             const date = document.getElementById('exam-date').value.trim();
             const time = document.getElementById('exam-time').value.trim();
-
-            if (!title || !date) {
-                alert('لطفاً نام درس و تاریخ شمسی را وارد کنید.');
-                return;
-            }
-
-            appState.exams.push({
-                id: 'e_' + Date.now(),
-                title, type, date, time
-            });
-
+            if (!title || !date) return alert('نام درس و تاریخ شمسی را وارد کنید.');
+            appState.exams.push({ id: 'e_' + Date.now(), title, type, date, time });
             document.getElementById('exam-title').value = '';
             document.getElementById('exam-date').value = '';
             document.getElementById('exam-time').value = '';
             toggleExamForm(false);
             syncData();
-        };
+        }
 
-        window.deleteExam = function(id) {
-            if(confirm('این رویداد حذف شود؟')) {
-                appState.exams = appState.exams.filter(e => e.id !== id);
-                syncData();
-            }
-        };
+        function deleteExam(id) {
+            if(confirm('حذف شود؟')) { appState.exams = appState.exams.filter(e => e.id !== id); syncData(); }
+        }
 
-        // پر کردن لیست ساعات در مودال کلاس‌ها
         const startSel = document.getElementById('class-start');
         const endSel = document.getElementById('class-end');
         for (let h = 6; h <= 23; h++) {
@@ -611,7 +487,7 @@
         }
         endSel.innerHTML += `<option value="24:00">24:00</option>`;
 
-        window.openScheduleModal = function(cls = null) {
+        function openScheduleModal(cls = null) {
             const modal = document.getElementById('schedule-modal');
             const delBtn = document.getElementById('delete-class-btn');
             if (cls) {
@@ -633,17 +509,15 @@
                 document.getElementById('class-end').value = '09:30';
                 delBtn.classList.add('hidden');
             }
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        };
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
 
-        window.closeScheduleModal = function() {
+        function closeScheduleModal() {
             const modal = document.getElementById('schedule-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        };
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+        }
 
-        window.saveClass = function() {
+        function saveClass() {
             const id = document.getElementById('edit-class-id').value;
             const name = document.getElementById('class-name').value.trim();
             const day = parseInt(document.getElementById('class-day').value);
@@ -652,7 +526,7 @@
             const end = document.getElementById('class-end').value;
 
             if (!name) return alert('نام برنامه را وارد کنید.');
-            if (start >= end) return alert('ساعت پایان باید بعد از ساعت شروع باشد.');
+            if (start >= end) return alert('ساعت پایان باید بعد از شروع باشد.');
 
             if (id) {
                 const idx = appState.classes.findIndex(c => c.id === id);
@@ -660,49 +534,41 @@
             } else {
                 appState.classes.push({ id: 'c_' + Date.now(), name, day, color, start, end });
             }
+            closeScheduleModal(); syncData();
+        }
 
-            closeScheduleModal();
-            syncData();
-        };
-
-        window.deleteClass = function() {
+        function deleteClass() {
             const id = document.getElementById('edit-class-id').value;
-            if (id && confirm('این کلاس/برنامه حذف شود؟')) {
-                appState.classes = appState.classes.filter(c => c.id !== id);
-                closeScheduleModal();
-                syncData();
-            }
-        };
+            if (id && confirm('حذف شود؟')) { appState.classes = appState.classes.filter(c => c.id !== id); closeScheduleModal(); syncData(); }
+        }
 
-        // مودال تنظیمات Firebase
-        window.openConfigModal = function() {
-            document.getElementById('firebase-config-input').value = localStorage.getItem('arshia_firebase_config') || '';
-            document.getElementById('config-modal').classList.remove('hidden');
-            document.getElementById('config-modal').classList.add('flex');
-        };
-        window.closeConfigModal = function() {
-            document.getElementById('config-modal').classList.add('hidden');
-            document.getElementById('config-modal').classList.remove('flex');
-        };
-        window.saveFirebaseConfig = function() {
-            const val = document.getElementById('firebase-config-input').value.trim();
-            if (!val) {
-                localStorage.removeItem('arshia_firebase_config');
-                location.reload();
-                return;
-            }
-            try {
-                JSON.parse(val);
-                localStorage.setItem('arshia_firebase_config', val);
-                location.reload();
-            } catch (e) {
-                alert('فرمت کد وارد شده صحیح نیست! مطمئن شوید کل آکولاد { ... } را کپی کرده‌اید.');
-            }
-        };
+        function openConfigModal() {
+            document.getElementById('sb-url').value = localStorage.getItem('sb_url') || '';
+            document.getElementById('sb-key').value = localStorage.getItem('sb_key') || '';
+            document.getElementById('sb-room').value = localStorage.getItem('sb_room') || 'arshia-main';
+            const modal = document.getElementById('config-modal');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
 
-        // اجرای اولیه
+        function closeConfigModal() {
+            const modal = document.getElementById('config-modal');
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+        }
+
+        function saveSupabaseConfig() {
+            const url = document.getElementById('sb-url').value.trim();
+            const key = document.getElementById('sb-key').value.trim();
+            const room = document.getElementById('sb-room').value.trim() || 'arshia-main';
+            if (!url || !key) {
+                localStorage.removeItem('sb_url'); localStorage.removeItem('sb_key');
+            } else {
+                localStorage.setItem('sb_url', url); localStorage.setItem('sb_key', key); localStorage.setItem('sb_room', room);
+            }
+            location.reload();
+        }
+
         renderAll();
-        lucide.createIcons();
+        initSupabase();
     </script>
 </body>
 </html>
