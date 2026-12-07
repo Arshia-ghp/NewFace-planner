@@ -32,13 +32,13 @@
                 </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
                 <div id="sync-status" class="flex items-center gap-1.5 text-xs bg-white/10 px-3 py-1.5 rounded-full">
                     <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="sync-dot"></span>
                     <span id="sync-text">حالت آفلاین (ذخیره در مرورگر)</span>
                 </div>
-                <button onclick="openConfigModal()" class="text-xs bg-emerald-600 hover:bg-emerald-500 px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 font-medium transition">
-                    <i data-lucide="cloud" class="w-4 h-4"></i> اتصال Supabase
+                <button onclick="loadPresetData()" class="text-xs bg-rose-600 hover:bg-rose-500 px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-medium transition">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i> بارگذاری اطلاعات من
                 </button>
                 <button onclick="exportPlannerJSON()" class="text-xs bg-indigo-700 hover:bg-indigo-600 px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition">
                     <i data-lucide="upload" class="w-4 h-4"></i> خروجی JSON
@@ -47,6 +47,9 @@
                     <i data-lucide="download" class="w-4 h-4"></i> ورود JSON
                     <input type="file" id="json-import-input" accept=".json,application/json" onchange="importPlannerJSON(event)" class="hidden">
                 </label>
+                <button onclick="openConfigModal()" class="text-xs bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-medium transition">
+                    <i data-lucide="cloud" class="w-4 h-4"></i> اتصال Supabase
+                </button>
             </div>
         </div>
     </header>
@@ -236,6 +239,47 @@
             todos: []
         };
 
+        const initialPresetData = {
+            classes: [
+                { id: 'c1', name: 'الکترونیک ۱', day: 0, start: '08:00', end: '09:30', color: 'blue' },
+                { id: 'c2', name: 'ماشین‌های الکتریکی ۱', day: 0, start: '09:30', end: '11:00', color: 'amber' },
+                { id: 'c3', name: 'سیستم‌های دیجیتال ۱', day: 0, start: '11:00', end: '12:30', color: 'emerald' },
+                { id: 'c4', name: 'هوش مصنوعی مقدماتی', day: 1, start: '11:00', end: '12:30', color: 'purple' },
+                { id: 'c5', name: 'سیگنال‌ها و سیستم‌ها', day: 1, start: '13:30', end: '15:00', color: 'rose' },
+                { id: 'c6', name: 'اقتصاد مهندسی', day: 1, start: '16:00', end: '17:30', color: 'amber' },
+                { id: 'c7', name: 'الکترونیک ۱', day: 2, start: '08:00', end: '09:30', color: 'blue' },
+                { id: 'c8', name: 'ماشین‌های الکتریکی ۱', day: 2, start: '09:30', end: '11:00', color: 'amber' },
+                { id: 'c9', name: 'سیستم‌های دیجیتال ۱', day: 2, start: '11:00', end: '12:30', color: 'emerald' },
+                { id: 'c10', name: 'هوش مصنوعی مقدماتی', day: 3, start: '11:00', end: '12:30', color: 'purple' },
+                { id: 'c11', name: 'سیگنال‌ها و سیستم‌ها', day: 3, start: '13:30', end: '15:00', color: 'rose' },
+                { id: 'c12', name: 'اقتصاد مهندسی', day: 3, start: '16:00', end: '17:30', color: 'amber' },
+                { id: 'c13', name: 'تاریخ تحلیلی صدر اسلام', day: 4, start: '08:00', end: '10:00', color: 'blue' },
+                { id: 'c14', name: 'آز سیستم‌های دیجیتال ۱', day: 4, start: '10:00', end: '12:00', color: 'cyan' },
+                { id: 'c15', name: 'انقلاب اسلامی ایران', day: 4, start: '13:00', end: '15:00', color: 'emerald' },
+                { id: 'c16', name: 'تحلیل پایتون با علم داده', day: 5, start: '08:00', end: '10:00', color: 'emerald' }
+            ],
+            exams: [
+                { id: 'e1', title: 'سیگنال‌ها و سیستم‌ها', type: 'میانترم', date: '1405/09/22', time: '' },
+                { id: 'e2', title: 'آز سیستم دیجیتال', type: 'پایانترم', date: '1405/09/25', time: '' },
+                { id: 'e3', title: 'سیگنال‌ها و سیستم‌ها', type: 'کوییز', date: '1405/10/01', time: '' },
+                { id: 'e4', title: 'ماشین‌های الکتریکی ۱', type: 'پایانترم', date: '1405/10/23', time: '08:00' },
+                { id: 'e5', title: 'انقلاب اسلامی ایران', type: 'پایانترم', date: '1405/10/24', time: '14:00' },
+                { id: 'e6', title: 'سیستم‌های دیجیتال ۱', type: 'پایانترم', date: '1405/10/26', time: '14:00' },
+                { id: 'e7', title: 'الکترونیک ۱', type: 'پایانترم', date: '1405/10/27', time: '10:30' },
+                { id: 'e8', title: 'سیگنال‌ها و سیستم‌ها', type: 'پایانترم', date: '1405/10/30', time: '10:30' },
+                { id: 'e9', title: 'تاریخ تحلیلی صدر اسلام', type: 'پایانترم', date: '1405/11/01', time: '08:00' },
+                { id: 'e10', title: 'هوش مصنوعی مقدماتی', type: 'پایانترم', date: '1405/11/03', time: '10:30' },
+                { id: 'e11', title: 'اقتصاد مهندسی', type: 'پایانترم', date: '1405/11/05', time: '14:00' }
+            ],
+            todos: [
+                { id: 't1', text: 'تکلیف سیگنال تا جمعه', priority: 1, done: false },
+                { id: 't2', text: 'تکلیف ماشین', priority: 2, done: false },
+                { id: 't3', text: 'تکلیف پایتون', priority: 2, done: false },
+                { id: 't4', text: 'الکترونیک', priority: 3, done: false },
+                { id: 't5', text: 'هوش از سیستم به بعد', priority: 3, done: false }
+            ]
+        };
+
         let appState = JSON.parse(localStorage.getItem('planner_local_data')) || JSON.parse(JSON.stringify(emptyData));
         let sbClient = null;
         let roomId = localStorage.getItem('sb_room') || '';
@@ -289,6 +333,20 @@
                     console.error("Sync Error:", e);
                 }
             }
+        }
+
+        function loadPresetData() {
+            const hasData =
+                (appState.classes && appState.classes.length > 0) ||
+                (appState.exams && appState.exams.length > 0) ||
+                (appState.todos && appState.todos.length > 0);
+
+            if (hasData && !confirm('در حال حاضر اطلاعاتی در صفحه ثبت شده است. با اطلاعات اولیه جایگزین شوند؟')) {
+                return;
+            }
+
+            appState = JSON.parse(JSON.stringify(initialPresetData));
+            syncData();
         }
 
         function getDaysRemaining(jalaliDateStr) {
